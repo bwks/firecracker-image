@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Shellcheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run shellcheck
+        run: |
+          shellcheck \
+            kernel/build-kernel.sh \
+            rootfs/build-rootfs.sh \
+            rootfs/customize.sh \
+            scripts/install-firecracker.sh
+
+  build:
+    name: Build kernel and rootfs
+    runs-on: ubuntu-24.04
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential curl e2fsprogs flex kmod libelf-dev libssl-dev \
+            mmdebstrap ubuntu-keyring xz-utils
+
+      - name: Build vmlinux
+        run: make kernel
+
+      - name: Build Ubuntu 26.04 rootfs
+        run: make rootfs
+
+      - name: Inspect artifacts
+        run: |
+          ls -lh out/
+          cat out/kernel.version out/vmlinux.sha256 out/rootfs.ext4.sha256
