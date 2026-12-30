@@ -26,6 +26,7 @@ PACKAGES=(
     iproute2
     iputils-ping
     less
+    libseccomp2
     locales
     netplan.io
     openssh-server
