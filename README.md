@@ -9,26 +9,6 @@ Builds the host kernel (`vmlinux`) and minimal Ubuntu 26.04 LTS (`resolute`) gue
 | `make kernel` | `out/vmlinux` | `firecracker_kernel` (`micro_vm`) |
 | `make rootfs` | `out/rootfs.ext4` | `ubuntu_linux` (`micro_vm`) |
 
-## Using Prebuilt Releases
-
-Download `vmlinux-<version>-x86_64` and `rootfs-ubuntu-26.04-x86_64.ext4.zst` from the [Releases](https://github.com/bwks/firecracker-image/releases) page, decompress the rootfs, and import both into Sherpa:
-
-```bash
-zstd -d rootfs-ubuntu-26.04-x86_64.ext4.zst -o /tmp/rootfs.ext4
-cp vmlinux-6.18.71-x86_64 /tmp/vmlinux
-chmod 644 /tmp/vmlinux /tmp/rootfs.ext4
-
-sherpa server image import \
-  --model firecracker_kernel --kind micro_vm \
-  --version 6.18.71 --src /tmp/vmlinux
-
-sherpa server image import \
-  --model ubuntu_linux --kind micro_vm \
-  --version 26.04 --src /tmp/rootfs.ext4
-
-rm -f /tmp/vmlinux /tmp/rootfs.ext4
-```
-
 ## Building Locally (Ubuntu 24.04 / 26.04)
 
 Install prerequisites:
